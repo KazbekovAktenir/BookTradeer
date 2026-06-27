@@ -1,0 +1,686 @@
+@import url('variables.css');
+
+/* ==================== ОСНОВНЫЕ СТИЛИ ==================== */
+
+.book-page {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-page);
+    min-height: calc(100vh - var(--navbar-height));
+    color: var(--text-dark);
+}
+
+/* Убираем старые деревянные элементы */
+.wood-texture,
+.dust-particles {
+    display: none;
+}
+
+/* Хлебные крошки */
+.breadcrumbs {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 24px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.breadcrumbs a {
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.breadcrumbs a:hover {
+    color: var(--primary-color);
+}
+
+.breadcrumbs span {
+    margin: 0 8px;
+    color: var(--text-muted);
+}
+
+/* ==================== ОСНОВНОЙ КОНТЕНТ ==================== */
+
+.main-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px 40px;
+}
+
+.book-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 32px;
+    background: var(--bg-white);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid #e9ecef;
+}
+
+/* Убираем декоративные уголки */
+.book-layout::before,
+.book-layout::after {
+    display: none;
+}
+
+/* ==================== ЛЕВАЯ КОЛОНКА ==================== */
+
+.book-cover-section {
+    position: relative;
+}
+
+.book-cover {
+    width: 100%;
+    aspect-ratio: 2/3;
+    background: linear-gradient(145deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+}
+
+.book-cover[style*="background"] {
+    background-size: cover !important;
+    background-position: center !important;
+}
+
+.cover-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    line-height: 1.3;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    border-top: 2px solid rgba(255, 255, 255, 0.3);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+    padding: 16px 0;
+    margin-bottom: 16px;
+}
+
+.cover-ornament {
+    width: 50px;
+    height: 50px;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    margin: 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: white;
+}
+
+.cover-author {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-style: italic;
+}
+
+/* ==================== ДЕЙСТВИЯ ==================== */
+
+.book-actions {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.btn {
+    padding: 14px 20px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+    box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(25, 118, 210, 0.4);
+}
+
+.btn-secondary {
+    background: #f1f3f5;
+    color: var(--text-dark);
+    border: 2px solid #e9ecef;
+}
+
+.btn-secondary:hover {
+    background: #e9ecef;
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.views-count {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+/* ==================== ПРАВАЯ КОЛОНКА ==================== */
+
+.book-info {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.book-header {
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 20px;
+}
+
+.book-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+
+.book-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 500;
+}
+
+.book-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.meta-item .label {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+/* ==================== СЕКЦИИ ==================== */
+
+.section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-title::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: var(--primary-color);
+    border-radius: 2px;
+}
+
+.description-section {
+    line-height: 1.8;
+    color: var(--text-dark);
+}
+
+.description-text {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-dark);
+}
+
+/* ==================== ДЕТАЛИ ==================== */
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    background: #f8f9fa;
+    padding: 24px;
+    border-radius: 16px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.detail-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.detail-value {
+    font-size: 16px;
+    color: var(--text-dark);
+    font-weight: 500;
+}
+
+/* ==================== ТЕГИ ==================== */
+
+.tags-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tag {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.tag.default {
+    background: #e9ecef;
+    color: var(--text-dark);
+}
+
+.tag.red {
+    background: #fdf2f2;
+    color: #e74c3c;
+    border: 1px solid #f5c6cb;
+}
+
+.tag.blue {
+    background: #e7f5ff;
+    color: var(--primary-color);
+}
+
+.tag.green {
+    background: #d4edda;
+    color: #155724;
+}
+
+.tag:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ==================== ФОТО ==================== */
+
+.photos-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e9ecef;
+}
+
+.photos-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.exchanges-widget-btn{
+    display: none;
+}
+.photos-grid a {
+    display: block;
+    transition: transform 0.2s;
+}
+
+.photos-grid a:hover {
+    transform: scale(1.05);
+}
+
+.photos-grid img {
+    width: 120px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: border-color 0.2s;
+}
+
+.photos-grid img:hover {
+    border-color: var(--primary-color);
+}
+
+.owner-badge {
+    display: inline-block;
+    background: var(--gold-accent);
+    color: var(--bg-dark);
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+
+
+/* Модальное окно */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--white);
+    border-radius: 16px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: var(--primary-purple);
+    font-size: 1.3rem;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: var(--text-light);
+    cursor: pointer;
+    line-height: 1;
+}
+
+.modal-close:hover {
+    color: var(--primary-purple);
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    padding: 16px 24px 24px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.exchange-book-info {
+    background: var(--bg-light);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+}
+
+.form-control {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-purple);
+}
+
+.form-help {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+/* Адаптив */
+@media (max-width: 576px) {
+    .modal-content {
+        margin: 10px;
+        max-height: 95vh;
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: 16px;
+    }
+
+    .modal-footer {
+        flex-direction: column-reverse;
+    }
+
+    .modal-footer .btn {
+        width: 100%;
+    }
+}
+
+/* ==================== АДАПТИВ ==================== */
+
+@media (max-width: 991px) {
+    .book-layout {
+        grid-template-columns: 280px 1fr;
+        gap: 24px;
+        padding: 24px;
+    }
+
+    .book-title {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .book-layout {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    .book-cover {
+        max-width: 280px;
+        margin: 0 auto;
+    }
+
+    .book-title {
+        font-size: 1.8rem;
+    }
+
+    .book-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .details-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .breadcrumbs {
+        padding: 16px;
+        font-size: 12px;
+    }
+
+    .main-container {
+        padding: 0 16px 24px;
+    }
+
+    .book-layout {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .photos-grid img {
+        width: 100px;
+        height: 150px;
+    }
+}
+
+@media (max-width: 390px) {
+    .breadcrumbs {
+        padding: 10px 8px;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .breadcrumbs span {
+        margin: 0 4px;
+    }
+
+    .main-container {
+        padding: 0 0 18px;
+    }
+
+    .book-layout {
+        padding: 12px;
+        border-radius: 10px;
+        gap: 16px;
+    }
+
+    .book-cover {
+        max-width: 220px;
+        padding: 16px;
+    }
+
+    .cover-title {
+        font-size: 1.15rem;
+        letter-spacing: 1px;
+        padding: 10px 0;
+    }
+
+    .book-info {
+        gap: 16px;
+        min-width: 0;
+    }
+
+    .book-title {
+        font-size: 1.45rem;
+        overflow-wrap: anywhere;
+    }
+
+    .book-subtitle {
+        font-size: 1rem;
+    }
+
+    .owner-card {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+
+    .owner-card .btn {
+        width: 100%;
+    }
+
+    .details-grid {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .description-text,
+    .transfer-terms-text {
+        overflow-wrap: anywhere;
+    }
+
+    .modal {
+        padding: 8px;
+        align-items: flex-start;
+    }
+
+    .modal-content {
+        margin: 8px 0;
+        max-height: calc(100vh - 16px);
+        border-radius: 12px;
+    }
+
+    .modal-header h3 {
+        font-size: 1.05rem;
+    }
+
+    .form-control {
+        min-height: 44px;
+        padding: 10px 12px;
+        font-size: 16px;
+    }
+}

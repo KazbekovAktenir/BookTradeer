@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Каталог - Book Trader{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}?v=mobile-fixes-20260513">
+<link rel="stylesheet" href="{% static 'css/search.css' %}?v=responsive-20260506">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/search.js' %}?v=mobile-filter-dropdown-20260513"></script>
+{% endblock %}
+
+{% block content %}
+<div class="bt-catalog">
+    <form class="bt-search-bar" method="get" action="{% url 'webapp:home' %}">
+        <input type="hidden" name="tab" value="{{ active_tab }}" data-active-tab-input>
+        {% if selected_filters.category %}
+        <input type="hidden" name="category" value="{{ selected_filters.category }}">
+        {% endif %}
+        {% if selected_filters.condition %}
+        <input type="hidden" name="condition" value="{{ selected_filters.condition }}">
+        {% endif %}
+        {% if selected_filters.transfer_type %}
+        <input type="hidden" name="transfer_type" value="{{ selected_filters.transfer_type }}">
+        {% endif %}
+
+        <div class="bt-search-input-wrapper">
+            <svg class="bt-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input
+                class="bt-search-input"
+                id="searchInput"
+                type="search"
+                name="q"
+                value="{{ search_query|default:'' }}"
+                placeholder="Поиск по названию или автору"
+                autocomplete="off">
+            {% if search_query %}
+            <a class="bt-search-clear"
+               href="{% url 'webapp:home' %}?tab={{ active_tab }}{% if selected_filters.category %}&category={{ selected_filters.category }}{% endif %}{% if selected_filters.condition %}&condition={{ selected_filters.condition }}{% endif %}{% if selected_filters.transfer_type %}&transfer_type={{ selected_filters.transfer_type }}{% endif %}"
+               aria-label="Очистить поиск">&times;</a>
+            {% endif %}
+        </div>
+        <button class="bt-search-btn" type="submit">Найти</button>
+    </form>
+
+    <nav class="bt-categories">
+        <a href="{% url 'webapp:home' %}?tab=my-book{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_filters.category %}&category={{ selected_filters.category }}{% endif %}{% if selected_filters.condition %}&condition={{ selected_filters.condition }}{% endif %}{% if selected_filters.transfer_type %}&transfer_type={{ selected_filters.transfer_type }}{% endif %}" class="bt-cat-link {% if active_tab == 'my-book' %}active{% endif %}" data-cat="my-book">Мои книги</a>
+        <a href="{% url 'webapp:home' %}?tab=recomendation{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_filters.category %}&category={{ selected_filters.category }}{% endif %}{% if selected_filters.condition %}&condition={{ selected_filters.condition }}{% endif %}{% if selected_filters.transfer_type %}&transfer_type={{ selected_filters.transfer_type }}{% endif %}" class="bt-cat-link {% if active_tab == 'recomendation' %}active{% endif %}" data-cat="recomendation">Рекомендации</a>
+        <a href="{% url 'webapp:home' %}?tab=recent-added{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_filters.category %}&category={{ selected_filters.category }}{% endif %}{% if selected_filters.condition %}&condition={{ selected_filters.condition }}{% endif %}{% if selected_filters.transfer_type %}&transfer_type={{ selected_filters.transfer_type }}{% endif %}" class="bt-cat-link {% if active_tab == 'recent-added' %}active{% endif %}" data-cat="recent-added">Недавно добавленные</a>
+    </nav>
+
+    <div class="bt-categories-mobile">
+        <div class="bt-cat-select-wrapper">
+            <select class="bt-cat-select" id="mobileCatSelect">
+                <option value="my-book" {% if active_tab == 'my-book' %}selected{% endif %}>Мои книги</option>
+                <option value="recomendation" {% if active_tab == 'recomendation' %}selected{% endif %}>Рекомендации</option>
+                <option value="recent-added" {% if active_tab == 'recent-added' %}selected{% endif %}>Недавно добавленные</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="bt-filter-dropdown">
+        <button class="bt-filter-toggle" type="button" aria-expanded="false" aria-controls="catalogFilters">
+            <span>Фильтры</span>
+            {% if selected_filters.category or selected_filters.condition or selected_filters.transfer_type %}
+            <span class="bt-filter-active-label">активны</span>
+            {% endif %}
+        </button>
+
+    <form class="bt-filter-bar" id="catalogFilters" method="get" action="{% url 'webapp:home' %}">
+        <input type="hidden" name="tab" value="{{ active_tab }}" data-active-tab-input>
+        {% if search_query %}
+        <input type="hidden" name="q" value="{{ search_query }}">
+        {% endif %}
+
+        <label class="bt-filter-field">
+            <span>Категория</span>
+            <select name="category">
+                <option value="">Все категории</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if selected_filters.category == category.id|stringformat:"s" %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="bt-filter-field">
+            <span>Состояние</span>
+            <select name="condition">
+                <option value="">Любое</option>
+                {% for value, label in condition_choices %}
+                <option value="{{ value }}" {% if selected_filters.condition == value|stringformat:"s" %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="bt-filter-field">
+            <span>Тип передачи</span>
+            <select name="transfer_type">
+                <option value="">Любой</option>
+                {% for value, label in transfer_type_choices %}
+                <option value="{{ value }}" {% if selected_filters.transfer_type == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <button class="bt-filter-submit" type="submit">Применить</button>
+        <a class="bt-filter-reset" href="{% url 'webapp:home' %}?tab={{ active_tab }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Сбросить</a>
+    </form>
+    </div>
+
+    {% if search_query %}
+    <div class="bt-search-results-info">
+        <p>
+            {% if page_obj.paginator.count %}
+            Найдено <strong>{{ page_obj.paginator.count }}</strong> книг по запросу
+            <span class="bt-search-highlight">"{{ search_query }}"</span>
+            {% else %}
+            По запросу <span class="bt-search-highlight">"{{ search_query }}"</span> ничего не найдено
+            {% endif %}
+            <a href="{% url 'webapp:home' %}?tab={{ active_tab }}" class="bt-search-reset-link">Показать все</a>
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="bt-content">
+        <div class="bt-list bt-books-list {% if active_tab != 'my-book' %}bt-hidden{% endif %}" id="MyBookList">
+            {% for book in my_books %}
+            <article class="bt-item" data-book="{{ book.id }}" data-description="{{ book.description|default:'Нет описания'|truncatechars:140 }}" data-transfer-type="{{ book.get_transfer_type_display }}" data-created-at="{{ book.created_at|date:'j M Y' }}" data-price="{% if book.price %}&#8381;{{ book.price }}{% endif %}">
+                <p class="book_owner" style="display:none;">{{ book.owner }}</p>
+                <figure class="bt-cover">
+                    {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+                    {% else %}
+                    <div class="bt-cover-placeholder">Книга</div>
+                    {% endif %}
+
+                    {% if book.status == 'available' and book.transfer_type == 'sale' and book.price %}
+                    <span class="bt-badge">Продажа</span>
+                    {% elif book.status != 'available' %}
+                    <span class="bt-badge bt-badge-{{ book.status }}">{{ book.get_status_display }}</span>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <form class="bt-favorite-form" method="post" action="{% url 'webapp:toggle_favorite' book.id %}" onclick="event.stopPropagation();">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="bt-favorite-btn {% if book.id in favorite_book_ids %}active{% endif %}" type="submit" title="Избранное">
+                            {% if book.id in favorite_book_ids %}&#9733;{% else %}&#9734;{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                </figure>
+
+                <div class="bt-data">
+                    <h3 class="bt-name">{{ book.title }}</h3>
+                    <p class="bt-author">{{ book.author }}</p>
+                    <div class="bt-tags-inline">
+                        {% for tag in book.tags.all|slice:":3" %}
+                        <span class="bt-tag-mini {% if tag.is_adult %}adult{% endif %}">{{ tag.name }}</span>
+                        {% endfor %}
+                        {% if book.tags.count > 3 %}
+                        <span class="bt-tag-more">+{{ book.tags.count|add:"-3" }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="bt-desc">{{ book.description|truncatechars:60|default:"Нет описания" }}</p>
+                </div>
+
+                <div class="bt-meta">
+                    <span class="bt-condition-dot condition-{{ book.condition }}" title="{{ book.get_condition_display }}"></span>
+                    <time class="bt-release">{{ book.created_at|date:"j M Y" }}</time>
+                </div>
+
+                <div class="bt-cost">
+                    {% if book.price %}
+                    <span class="bt-current">&#8381;{{ book.price }}</span>
+                    {% else %}
+                    <span class="bt-free">{{ book.get_transfer_type_display }}</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <div class="bt-empty">
+                <p>Нет книг в этой категории</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="bt-list bt-books-list {% if active_tab != 'recent-added' %}bt-hidden{% endif %}" id="bookList">
+            {% for book in page_obj %}
+            <article class="bt-item" data-book="{{ book.id }}" data-description="{{ book.description|default:'Нет описания'|truncatechars:140 }}" data-transfer-type="{{ book.get_transfer_type_display }}" data-created-at="{{ book.created_at|date:'j M Y' }}" data-price="{% if book.price %}&#8381;{{ book.price }}{% endif %}">
+                <p class="book_owner" style="display:none;">{{ book.owner }}</p>
+                <figure class="bt-cover">
+                    {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+                    {% else %}
+                    <div class="bt-cover-placeholder">Книга</div>
+                    {% endif %}
+
+                    {% if book.status == 'available' and book.transfer_type == 'sale' and book.price %}
+                    <span class="bt-badge">Продажа</span>
+                    {% elif book.status != 'available' %}
+                    <span class="bt-badge bt-badge-{{ book.status }}">{{ book.get_status_display }}</span>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <form class="bt-favorite-form" method="post" action="{% url 'webapp:toggle_favorite' book.id %}" onclick="event.stopPropagation();">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="bt-favorite-btn {% if book.id in favorite_book_ids %}active{% endif %}" type="submit" title="Избранное">
+                            {% if book.id in favorite_book_ids %}&#9733;{% else %}&#9734;{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                </figure>
+
+                <div class="bt-data">
+                    <h3 class="bt-name">{{ book.title }}</h3>
+                    <p class="bt-author">{{ book.author }}</p>
+                    <div class="bt-tags-inline">
+                        {% for tag in book.tags.all|slice:":3" %}
+                        <span class="bt-tag-mini {% if tag.is_adult %}adult{% endif %}">{{ tag.name }}</span>
+                        {% endfor %}
+                        {% if book.tags.count > 3 %}
+                        <span class="bt-tag-more">+{{ book.tags.count|add:"-3" }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="bt-desc">{{ book.description|truncatechars:60|default:"Нет описания" }}</p>
+                </div>
+
+                <div class="bt-meta">
+                    <span class="bt-condition-dot condition-{{ book.condition }}" title="{{ book.get_condition_display }}"></span>
+                    <time class="bt-release">{{ book.created_at|date:"j M Y" }}</time>
+                </div>
+
+                <div class="bt-cost">
+                    {% if book.price %}
+                    <span class="bt-current">&#8381;{{ book.price }}</span>
+                    {% else %}
+                    <span class="bt-free">{{ book.get_transfer_type_display }}</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <div class="bt-empty">
+                {% if search_query %}
+                <p>По запросу "{{ search_query }}" ничего не найдено</p>
+                <a href="{% url 'webapp:home' %}?tab={{ active_tab }}" class="bt-empty-link">Сбросить поиск</a>
+                {% else %}
+                <p>Нет книг в этой категории</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="bt-list bt-books-list {% if active_tab != 'recomendation' %}bt-hidden{% endif %}" id="recommendationsList">
+            {% if recommended_books %}
+            {% for book in recommended_books %}
+            <article class="bt-item" data-book="{{ book.id }}" data-description="{{ book.description|default:'Нет описания'|truncatechars:140 }}" data-transfer-type="{{ book.get_transfer_type_display }}" data-created-at="{{ book.created_at|date:'j M Y' }}" data-price="{% if book.price %}&#8381;{{ book.price }}{% endif %}">
+                <p class="book_owner" style="display:none;">{{ book.owner }}</p>
+                <figure class="bt-cover">
+                    {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+                    {% else %}
+                    <div class="bt-cover-placeholder">Книга</div>
+                    {% endif %}
+
+                    {% if book.status == 'available' and book.transfer_type == 'sale' and book.price %}
+                    <span class="bt-badge">Продажа</span>
+                    {% elif book.status != 'available' %}
+                    <span class="bt-badge bt-badge-{{ book.status }}">{{ book.get_status_display }}</span>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <form class="bt-favorite-form" method="post" action="{% url 'webapp:toggle_favorite' book.id %}" onclick="event.stopPropagation();">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="bt-favorite-btn {% if book.id in favorite_book_ids %}active{% endif %}" type="submit" title="Избранное">
+                            {% if book.id in favorite_book_ids %}&#9733;{% else %}&#9734;{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                </figure>
+
+                <div class="bt-data">
+                    <h3 class="bt-name">{{ book.title }}</h3>
+                    <p class="bt-author">{{ book.author }}</p>
+                    <div class="bt-tags-inline">
+                        {% for tag in book.tags.all|slice:":3" %}
+                        <span class="bt-tag-mini {% if tag.is_adult %}adult{% endif %}">{{ tag.name }}</span>
+                        {% endfor %}
+                        {% if book.tags.count > 3 %}
+                        <span class="bt-tag-more">+{{ book.tags.count|add:"-3" }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="bt-desc">{{ book.description|truncatechars:60|default:"Нет описания" }}</p>
+                </div>
+
+                <div class="bt-meta">
+                    <span class="bt-condition-dot condition-{{ book.condition }}" title="{{ book.get_condition_display }}"></span>
+                    <time class="bt-release">{{ book.created_at|date:"j M Y" }}</time>
+                </div>
+
+                <div class="bt-cost">
+                    {% if book.price %}
+                    <span class="bt-current">&#8381;{{ book.price }}</span>
+                    {% else %}
+                    <span class="bt-free">{{ book.get_transfer_type_display }}</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+            {% else %}
+            <div class="bt-empty">
+                <p>Добавьте свои книги, чтобы получить персональные рекомендации</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <aside class="bt-preview" id="previewPanel">
+            <div class="bt-preview-empty">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <p>Наведите на книгу<br>для просмотра деталей</p>
+            </div>
+        </aside>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="bt-pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&tab={{ active_tab }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_filters.category %}&category={{ selected_filters.category }}{% endif %}{% if selected_filters.condition %}&condition={{ selected_filters.condition }}{% endif %}{% if selected_filters.transfer_type %}&transfer_type={{ selected_filters.transfer_type }}{% endif %}" class="bt-page-btn">&larr; Назад</a>
+        {% endif %}
+
+        <span class="bt-page-info">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&tab={{ active_tab }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_filters.category %}&category={{ selected_filters.category }}{% endif %}{% if selected_filters.condition %}&condition={{ selected_filters.condition }}{% endif %}{% if selected_filters.transfer_type %}&transfer_type={{ selected_filters.transfer_type }}{% endif %}" class="bt-page-btn">Вперед &rarr;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

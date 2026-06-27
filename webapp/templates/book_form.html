@@ -1,0 +1,316 @@
+{% extends 'base.html' %} {% load static %} {% block title %}{{ title }} — Book
+Trader{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{% static 'css/book_form.css' %}?v=no-book-coordinates-20260513"
+/>
+{% endblock %} {% block content %}
+<div class="bt-page">
+  <div class="bt-form-container">
+    <h1 class="bt-form-title">{{ title }}</h1>
+
+    <form
+      id="bookForm"
+      method="post"
+      action="{{ request.path }}"
+      enctype="multipart/form-data"
+    >
+      {% csrf_token %}
+
+      <!-- Основная информация -->
+      <section class="bt-form-section">
+        <h2 class="bt-section-title">Основная информация</h2>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group bt-form-group-large">
+            <label for="{{ form.title.id_for_label }}"
+              >{{ form.title.label }}</label
+            >
+            {{ form.title }} {% if form.title.errors %}
+            <span class="bt-error">{{ form.title.errors.0 }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group">
+            <label for="{{ form.author.id_for_label }}"
+              >{{ form.author.label }}</label
+            >
+            {{ form.author }} {% if form.author.errors %}
+            <span class="bt-error">{{ form.author.errors.0 }}</span>
+            {% endif %}
+          </div>
+
+          <div class="bt-form-group">
+            <label for="{{ form.category.id_for_label }}"
+              >{{ form.category.label }}</label
+            >
+            {{ form.category }} {% if form.category.errors %}
+            <span class="bt-error">{{ form.category.errors.0 }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group bt-form-group-full">
+            <label for="{{ form.description.id_for_label }}"
+              >{{ form.description.label }}</label
+            >
+            {{ form.description }} {% if form.description.errors %}
+            <span class="bt-error">{{ form.description.errors.0 }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Детали издания -->
+      <section class="bt-form-section">
+        <h2 class="bt-section-title">Детали издания</h2>
+
+        <div class="bt-form-row bt-form-row-4">
+          <div class="bt-form-group">
+            <label for="{{ form.isbn.id_for_label }}"
+              >{{ form.isbn.label }}</label
+            >
+            {{ form.isbn }}
+          </div>
+
+          <div class="bt-form-group">
+            <label for="{{ form.year_published.id_for_label }}"
+              >{{ form.year_published.label }}</label
+            >
+            {{ form.year_published }}
+          </div>
+
+          <div class="bt-form-group">
+            <label for="{{ form.publisher.id_for_label }}"
+              >{{ form.publisher.label }}</label
+            >
+            {{ form.publisher }}
+          </div>
+
+          <div class="bt-form-group">
+            <label for="{{ form.pages.id_for_label }}"
+              >{{ form.pages.label }}</label
+            >
+            {{ form.pages }}
+          </div>
+        </div>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group bt-form-group-full">
+            <label>Жанры и теги</label>
+
+            <!-- Скрытое поле для отправки выбранных тегов -->
+            <input
+              type="hidden"
+              name="tags"
+              id="tagsInput"
+              value="{% if book %}{{ book.tags.all|join:',' }}{% endif %}"
+            />
+
+            <!-- Выбранные теги -->
+            <div class="bt-tags-selected" id="selectedTags">
+              {% if book %} {% for tag in book.tags.all %}
+              <span class="bt-tag bt-tag-selected" data-id="{{ tag.id }}">
+                {{ tag.name }}
+                <button type="button" class="bt-tag-remove">×</button>
+              </span>
+              {% endfor %} {% endif %}
+            </div>
+
+            <!-- Доступные теги -->
+            <div class="bt-tags-section">
+              <p class="bt-tags-label">Жанры:</p>
+              <div class="bt-tags-cloud" id="genreTags"></div>
+            </div>
+
+            <div class="bt-tags-section">
+              <p class="bt-tags-label">Темы:</p>
+              <div class="bt-tags-cloud" id="themeTags"></div>
+            </div>
+
+            <div class="bt-tags-section">
+              <p class="bt-tags-label">Особенности:</p>
+              <div class="bt-tags-cloud" id="featureTags"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Обложка и файл книги -->
+      <section class="bt-form-section">
+        <h2 class="bt-section-title">Материалы книги</h2>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group">
+            <label for="{{ form.cover_image.id_for_label }}"
+              >{{ form.cover_image.label }}</label
+            >
+            <div class="bt-file-upload">
+              {{ form.cover_image }}
+              <div class="bt-file-preview" id="coverPreview">
+                {% if book and book.cover_image %}
+                <img src="{{ book.cover_image.url }}" alt="Текущая обложка" />
+                {% else %}
+                <span class="bt-file-placeholder">📷 Выберите файл</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="bt-form-group">
+            <label for="{{ form.book_file.id_for_label }}"
+              >{{ form.book_file.label }}</label
+            >
+            <div class="bt-file-upload bt-book-file-upload">
+              {{ form.book_file }}
+              <div
+                class="bt-file-preview bt-document-preview"
+                id="bookFilePreview"
+              >
+                {% if book and book.book_file %}
+                <span class="bt-file-placeholder"
+                  >📄 {{ book.book_file.name|cut:"books/files/" }}</span
+                >
+                {% else %}
+                <span class="bt-file-placeholder"
+                  >📄 TXT, HTML, PDF или FB2</span
+                >
+                {% endif %}
+              </div>
+              <span class="bt-help-text"
+                >Прикрепите TXT, HTML, PDF, FB2 или FB2.ZIP файл для встроенной
+                читалки.</span
+              >
+            </div>
+            {% if form.book_file.errors %}
+            <span class="bt-error">{{ form.book_file.errors.0 }}</span>
+            {% endif %}
+          </div>
+
+          <!-- <div class="bt-form-group bt-form-group-large">
+                        <label for="{{ form.additional_photos.id_for_label }}">{{ form.additional_photos.label }}</label>
+                        <div class="bt-file-upload bt-file-upload-multiple">
+                            {{ form.additional_photos }}
+                            <div class="bt-file-hint">Можно выбрать несколько файлов</div>
+                        </div>
+                        
+                        {% if existing_photos %}
+                            <div class="bt-existing-photos">
+                                <p class="bt-photos-label">Существующие фото:</p>
+                                <div class="bt-photos-grid">
+                                    {% for photo in existing_photos %}
+                                        <div class="bt-photo-thumb">
+                                            <img src="{{ photo.image.url }}" alt="Фото {{ forloop.counter }}">
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div> -->
+        </div>
+      </section>
+
+      <!-- Состояние книги -->
+      <section class="bt-form-section">
+        <h2 class="bt-section-title">Состояние книги</h2>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group">
+            <label for="{{ form.condition.id_for_label }}"
+              >{{ form.condition.label }}</label
+            >
+            {{ form.condition }}
+            <div class="bt-condition-hint" id="conditionHint">
+              <span class="bt-condition-dot condition-3"></span>
+              <span>Хорошее — незначительный износ</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group bt-form-group-full">
+            <label for="{{ form.condition_description.id_for_label }}">
+              {{ form.condition_description.label}}
+            </label>
+            {{ form.condition_description }}
+            <span class="bt-help-text"
+              >Опишите видимые дефекты, пятна, повреждения</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- Условия передачи -->
+      <section class="bt-form-section">
+        <h2 class="bt-section-title">Условия передачи</h2>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group">
+            <label for="{{ form.transfer_type.id_for_label }}"
+              >{{ form.transfer_type.label }}</label
+            >
+            {{ form.transfer_type }}
+          </div>
+
+          <div class="bt-form-group">
+            <label for="{{ form.price.id_for_label }}"
+              >{{ form.price.label }}</label
+            >
+            {{ form.price }}
+            <span class="bt-help-text"
+              >Укажите если тип "Продажа" или "Обмен" с доплатой</span
+            >
+          </div>
+        </div>
+
+        <div class="bt-form-row">
+          <div class="bt-form-group bt-form-group-full">
+            <label for="{{ form.transfer_terms.id_for_label }}"
+              >{{ form.transfer_terms.label }}</label
+            >
+            {{ form.transfer_terms }}
+          </div>
+        </div>
+      </section>
+
+      <div class="bt-form-actions">
+        <button type="submit" class="bt-btn bt-btn-primary">
+          {% if action == 'create' %} ➕ Добавить книгу {% else %} 💾 Сохранить
+          изменения {% endif %}
+        </button>
+
+        <a href="{% url 'webapp:home' %}" class="bt-btn bt-btn-secondary">
+          Отмена
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Правая панель с подсказками -->
+  <aside class="bt-form-sidebar">
+    <div class="bt-hint-card">
+      <h3>💡 Советы</h3>
+      <ul>
+        <li>Честно опишите состояние — это повысит доверие</li>
+        <li>Добавьте фото реальных дефектов</li>
+        <li>Укажите условия передачи заранее</li>
+      </ul>
+    </div>
+
+    <div class="bt-hint-card">
+      <h3>📋 Чек-лист</h3>
+      <ul class="bt-checklist" id="checklist">
+        <li data-field="title">✓ Название указано</li>
+        <li data-field="author">✓ Автор указан</li>
+        <li data-field="condition">✓ Состояние оценено</li>
+        <li data-field="transfer_type">✓ Тип передачи выбран</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %} {% block extra_js %}
+<script src="{% static 'js/book_form.js' %}"></script>
+{% endblock %}

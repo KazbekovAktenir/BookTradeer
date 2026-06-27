@@ -1,0 +1,606 @@
+{% extends 'base.html' %} 
+{% load static %} 
+
+{% block title %}
+{{profile_user.username }} — Профиль — Book Trader
+{% endblock %} 
+{% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{% static 'css/profile.css' %}?v=profile-pagination-20260513"
+/>
+{% endblock %} 
+{% block content %}
+<div class="bt-profile-page">
+  <!-- Шапка профиля -->
+  <div class="bt-profile-header">
+    <div class="bt-profile-cover"></div>
+    <div class="bt-profile-main">
+      <div class="bt-avatar-section">
+        <div
+          class="bt-avatar-container"
+          {%
+          if
+          is_owner
+          %}onclick="document.getElementById('avatar-input').click();"
+          {%
+          endif
+          %}
+        >
+          <div class="bt-avatar" id="avatar-preview">
+            {% if profile_user.avatar and profile_user.avatar.name %}
+            <img
+              src="{{ profile_user.avatar.url }}"
+              alt="Avatar"
+              class="avatar-img"
+            />
+            {% else %} {# Если аватара нет, показываем первую букву имени #}
+            <div class="bt-avatar-placeholder">
+              {{ profile_user.username|first|upper }}
+            </div>
+            {% endif %}
+          </div>
+          {% if is_owner %}
+          <div class="avatar-edit-overlay">
+            <svg
+              class="edit-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+              ></path>
+              <path
+                d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+              ></path>
+            </svg>
+          </div>
+          <input
+            type="file"
+            id="avatar-input"
+            style="display: none"
+            accept="image/*"
+          />
+          {% endif %}
+        </div>
+
+        {% if is_owner %}
+        <a
+          class="bt-btn bt-btn-sm bt-btn-outline"
+          href="{% url 'webapp:profile_edit' %}"
+        >
+          Изменить данные
+        </a>
+        {% endif %}
+      </div>
+      <div class="bt-profile-info">
+        <h1 class="bt-profile-name">{{ profile_user.username }}</h1>
+        {% if profile_user.fullname%}
+        <p class="bt-profile-fullname">{{ profile_user.fullname}}</p>
+        {% endif %}
+        <p class="bt-profile-status">
+          {% if profile_user.is_active %}Активен{% else %}Неактивен{% endif %}
+        </p>
+
+        <div class="bt-profile-stats">
+          <div class="bt-stat">
+            <span class="bt-stat-value">{{ user_books_total }}</span>
+            <span class="bt-stat-label">Книг</span>
+          </div>
+          <div class="bt-stat">
+            <span class="bt-stat-value">{{ exchanges_count|default:0 }}</span>
+            <span class="bt-stat-label">Обменов</span>
+          </div>
+          <a
+            class="bt-stat bt-stat-link"
+            href="{% url 'webapp:user_reviews' profile_user.id %}"
+          >
+            <span class="bt-stat-value"
+              >{{ profile_user.review_count|default:0 }}</span
+            >
+            <span class="bt-stat-label"
+              >&#1054;&#1090;&#1079;&#1099;&#1074;&#1099;</span
+            >
+          </a>
+          <div class="bt-stat">
+            <span class="bt-stat-value"
+              >{{ profile_user.date_joined|date:"d.m.Y" }}</span
+            >
+            <span class="bt-stat-label">Зарегестрирован на сайте c :</span>
+          </div>
+        </div>
+      </div>
+
+      {% if is_owner %}
+      <div class="bt-profile-actions">
+        <a href="{% url 'webapp:book_create' %}" class="bt-btn bt-btn-primary">
+          <span>+</span> Добавить книгу
+        </a>
+        <form
+          method="post"
+          action="{% url 'webapp:logout' %}"
+          class="bt-logout-form"
+        >
+          {% csrf_token %}
+          <button type="submit" class="bt-btn bt-btn-secondary">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              style="
+                height: 18px;
+                width: auto;
+                vertical-align: middle;
+                margin-right: 4px;
+              "
+            >
+              <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+              <g
+                id="SVGRepo_tracerCarrier"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></g>
+              <g id="SVGRepo_iconCarrier">
+                <path
+                  d="M15 12L6 12M6 12L8 14M6 12L8 10"
+                  stroke="#1C274C"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+                <path
+                  d="M12 21.9827C10.4465 21.9359 9.51995 21.7626 8.87865 21.1213C8.11027 20.3529 8.01382 19.175 8.00171 17M16 21.9983C18.175 21.9862 19.3529 21.8897 20.1213 21.1213C21 20.2426 21 18.8284 21 16V14V10V8C21 5.17157 21 3.75736 20.1213 2.87868C19.2426 2 17.8284 2 15 2H14C11.1715 2 9.75733 2 8.87865 2.87868C8.11027 3.64706 8.01382 4.82497 8.00171 7"
+                  stroke="#1C274C"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                ></path>
+                <path
+                  d="M3 9.5V14.5C3 16.857 3 18.0355 3.73223 18.7678C4.46447 19.5 5.64298 19.5 8 19.5M3.73223 5.23223C4.46447 4.5 5.64298 4.5 8 4.5"
+                  stroke="#1C274C"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                ></path>
+              </g>
+            </svg>
+            Выйти
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Основной контент -->
+  <div class="bt-profile-content">
+    <!-- Левая колонка -->
+    <aside class="bt-profile-sidebar">
+      <!-- О себе -->
+      <div class="bt-card">
+        <h3 class="bt-card-title">О себе</h3>
+        <p class="bt-bio">
+          {{ profile_user.about_me|default:"Пользователь пока ничего не
+          рассказал о себе." }}
+        </p>
+        {% if profile_user.age %}
+        <div class="bt-meta-item">
+          <span>🎂</span> {{ profile_user.age }} лет
+        </div>
+        {% endif %} {% if profile_user.country and profile_user.city%}
+        <div class="bt-meta-item">
+          <span>📍</span> {{ profile_user.country }}, {{profile_user.city}}
+        </div>
+        {% endif %}
+      </div>
+      <!-- Контакты -->
+      <div class="bt-card">
+        <h3 class="bt-card-title">Контакты</h3>
+
+        {% if profile_user.email%}
+        <div class="bt-meta-item"><span>✉️</span> {{ profile_user.email}}</div>
+        {% endif %} {% if profile_user.phone_number %}
+        <div class="bt-meta-item">
+          <span>📞</span> {{ profile_user.phone_number }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Статистика -->
+      <div class="bt-card">
+        <h3 class="bt-card-title">Статистика</h3>
+        <div class="bt-stats-list">
+          <div class="bt-stat-row">
+            <span>Добавлено книг</span>
+            <span class="bt-badge">{{ user_books_total }}</span>
+          </div>
+          <div class="bt-stat-row">
+            <span>Успешных обменов</span>
+            <span class="bt-badge">{{ completed_exchanges|default:0 }}</span>
+          </div>
+          <a
+            class="bt-stat-row bt-stat-row-link"
+            href="{% url 'webapp:user_reviews' profile_user.id %}"
+          >
+            <span>&#1054;&#1090;&#1079;&#1099;&#1074;&#1099;</span>
+            <span class="bt-badge"
+              >{{ profile_user.review_count|default:0 }}</span
+            >
+          </a>
+          <div class="bt-stat-row">
+            <span>Рейтинг</span>
+            <span class="bt-badge bt-badge-gold"
+              >⭐ {{ rating|default:"5.0" }}</span
+            >
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Центральная колонка -->
+    <main class="bt-profile-main-content">
+      <!-- Табы -->
+      <div class="bt-tabs">
+        <button
+          class="bt-tab {% if active_profile_tab == 'books' %}active{% endif %}"
+          data-tab="books"
+        >
+          {%if is_owner %} Мои книги {% else %} Ещё книги пользователя{% endif
+          %}
+        </button>
+        <button
+          class="bt-tab {% if active_profile_tab == 'exchanges' %}active{% endif %}"
+          data-tab="exchanges"
+        >
+          Обмены
+        </button>
+        <button
+          class="bt-tab {% if active_profile_tab == 'history' %}active{% endif %}"
+          data-tab="history"
+        >
+          История
+        </button>
+        <button
+          class="bt-tab {% if active_profile_tab == 'favorites' %}active{% endif %}"
+          data-tab="favorites"
+        >
+          Избранное
+        </button>
+      </div>
+
+      <!-- Контент табов -->
+      <div
+        class="bt-tab-content {% if active_profile_tab != 'books' %}bt-hidden{% endif %}"
+        id="tab-books"
+      >
+        {% if user_books.paginator.count %}
+        <div class="bt-books-grid">
+          {% for book in user_books %}
+          <article class="bt-book-card" data-book="{{ book.id }}">
+            <div class="bt-book-cover">
+              {% if book.cover_image %}
+              <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" />
+              {% else %}
+              <div class="bt-cover-placeholder">{{ book.title|first }}</div>
+              {% endif %}
+              <span class="bt-status-badge status-{{ book.status }}">
+                {{ book.get_status_display }}
+              </span>
+            </div>
+            <div class="bt-book-info">
+              <h4 class="bt-book-title">{{ book.title|truncatechars:30 }}</h4>
+              <p class="bt-book-author">{{ book.author }}</p>
+              <div class="bt-book-footer">
+                <span class="bt-book-type"
+                  >{{ book.get_transfer_type_display }}</span
+                >
+                {% if book.price %}
+                <span class="bt-book-price">₽{{ book.price }}</span>
+                {% endif %}
+              </div>
+            </div>
+            {% if is_owner %}
+            <div class="bt-book-actions">
+              <a
+                href="{% url 'webapp:book_edit' book.id %}"
+                class="bt-icon-btn"
+                title="Редактировать"
+              >
+                ✏️
+              </a>
+              <button
+                class="bt-icon-btn bt-icon-btn-danger js-delete-book"
+                type="button"
+                data-book-id="{{ book.id }}"
+                data-delete-url="{% url 'webapp:book_delete' book.id %}"
+                title="Удалить"
+              >
+                🗑️
+              </button>
+            </div>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% if user_books.has_other_pages %}
+        <div class="bt-profile-pagination">
+          {% if user_books.has_previous %}
+          <a
+            href="?tab=books&books_page={{ user_books.previous_page_number }}"
+            class="bt-page-link"
+            >Назад</a
+          >
+          {% endif %}
+          <span class="bt-page-current"
+            >Страница {{ user_books.number }} из {{
+            user_books.paginator.num_pages }}</span
+          >
+          {% if user_books.has_next %}
+          <a
+            href="?tab=books&books_page={{ user_books.next_page_number }}"
+            class="bt-page-link"
+            >Вперёд</a
+          >
+          {% endif %}
+        </div>
+        {% endif %} {% else %}
+        <div class="bt-empty-state">
+          <div class="bt-empty-icon">📚</div>
+          <h3>Пока нет книг</h3>
+          <p>Добавьте первую книгу, чтобы начать обмен</p>
+          {% if is_owner %}
+          <a href="{% url 'webapp:book_create' %}" class="bt-btn bt-btn-primary"
+            >Добавить книгу</a
+          >
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div
+        class="bt-tab-content {% if active_profile_tab != 'exchanges' %}bt-hidden{% endif %}"
+        id="tab-exchanges"
+      >
+        <div class="bt-exchanges-list">
+          {% for proposal in proposals %}
+          <div
+            class="bt-exchange-item {% if proposal.sender == request.user %}sent{% else %}received{% endif %}"
+          >
+            <div class="bt-exchange-book">
+              {% if proposal.offered_book %} {% if
+              proposal.offered_book.cover_image %}
+              <img
+                src="{{ proposal.offered_book.cover_image.url }}"
+                alt="{{ proposal.offered_book.title }}"
+              />
+              {% else %}
+              <img
+                src="{% static 'img/book-placeholder.jpg' %}"
+                alt="{{ proposal.offered_book.title }}"
+              />
+              {% endif %}
+              <div class="bt-book-info-mini">
+                <span class="bt-book-title-mini"
+                  >{{ proposal.offered_book.title }}</span
+                >
+                <span class="bt-role-tag">Предложено</span>
+              </div>
+              {% else %}
+              <div class="bt-empty-offered">🎁 Подарок / Передача</div>
+              {% endif %}
+            </div>
+
+            <div class="bt-exchange-flow">
+              <div class="bt-exchange-users">
+                <span class="bt-user-tag">{{ proposal.sender.username }}</span>
+                <span class="bt-exchange-arrow">→</span>
+                <span class="bt-user-tag"
+                  >{{ proposal.receiver.username }}</span
+                >
+              </div>
+              <span class="bt-exchange-status status-{{ proposal.status }}">
+                {{ proposal.get_status_display }}
+              </span>
+            </div>
+
+            <div class="bt-exchange-book text-right">
+              <div class="bt-book-info-mini">
+                <span class="bt-book-title-mini"
+                  >{{ proposal.requested_book.title }}</span
+                >
+                <span class="bt-role-tag">Запрашивается</span>
+              </div>
+              {% if proposal.requested_book.cover_image %}
+              <img
+                src="{{ proposal.requested_book.cover_image.url }}"
+                alt="{{ proposal.requested_book.title }}"
+              />
+              {% else %}
+              <img
+                src="{% static 'img/book-placeholder.jpg' %}"
+                alt="{{ proposal.requested_book.title }}"
+              />
+              {% endif %}
+            </div>
+
+            {% if proposal.receiver == request.user and proposal.status ==
+            'pending' %}
+            <div class="bt-exchange-actions">
+              <button class="bt-btn-icon accept" title="Принять">✔️</button>
+              <button class="bt-btn-icon reject" title="Отклонить">❌</button>
+            </div>
+            {% endif %}
+          </div>
+          {% empty %}
+          <div class="bt-empty-state">
+            <div class="bt-empty-icon">🔄</div>
+            <h3>Нет активных предложений</h3>
+            <p>
+              Здесь будут отображаться ваши заявки на обмен и предложения от
+              других пользователей.
+            </p>
+          </div>
+          {% endfor %}
+        </div>
+        {% if proposals.has_other_pages %}
+        <div class="bt-profile-pagination">
+          {% if proposals.has_previous %}
+          <a
+            href="?tab=exchanges&exchanges_page={{ proposals.previous_page_number }}"
+            class="bt-page-link"
+            >Назад</a
+          >
+          {% endif %}
+          <span class="bt-page-current"
+            >Страница {{ proposals.number }} из {{ proposals.paginator.num_pages
+            }}</span
+          >
+          {% if proposals.has_next %}
+          <a
+            href="?tab=exchanges&exchanges_page={{ proposals.next_page_number }}"
+            class="bt-page-link"
+            >Вперёд</a
+          >
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div
+        class="bt-tab-content {% if active_profile_tab != 'history' %}bt-hidden{% endif %}"
+        id="tab-history"
+      >
+        <div class="bt-history-timeline">
+          {% for record in history %}
+          <div class="bt-timeline-item">
+            <time>{{ record.created_at|date:"d.m.Y H:i" }}</time>
+            <span class="bt-timeline-action"
+              >{{ record.get_action_display }}</span
+            >
+            <span class="bt-timeline-book">{{ record.book.title }}</span>
+          </div>
+          {% empty %}
+          <div class="bt-empty-state">
+            <div class="bt-empty-icon">📜</div>
+            <h3>История пуста</h3>
+          </div>
+          {% endfor %}
+        </div>
+        {% if history.has_other_pages %}
+        <div class="bt-profile-pagination">
+          {% if history.has_previous %}
+          <a
+            href="?tab=history&history_page={{ history.previous_page_number }}"
+            class="bt-page-link"
+            >Назад</a
+          >
+          {% endif %}
+          <span class="bt-page-current"
+            >Страница {{ history.number }} из {{ history.paginator.num_pages
+            }}</span
+          >
+          {% if history.has_next %}
+          <a
+            href="?tab=history&history_page={{ history.next_page_number }}"
+            class="bt-page-link"
+            >Вперёд</a
+          >
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div
+        class="bt-tab-content {% if active_profile_tab != 'favorites' %}bt-hidden{% endif %}"
+        id="tab-favorites"
+      >
+        {% if favorite_books.paginator.count %}
+        <div class="bt-books-grid">
+          {% for book in favorite_books %}
+          <article class="bt-book-card" data-book="{{ book.id }}">
+            <a
+              href="{% url 'webapp:book_detail' book.id %}"
+              class="bt-book-card-link"
+            >
+              <div class="bt-book-cover">
+                {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" />
+                {% else %}
+                <div class="bt-cover-placeholder">{{ book.title|first }}</div>
+                {% endif %}
+                <span class="bt-status-badge status-{{ book.status }}">
+                  {{ book.get_status_display }}
+                </span>
+              </div>
+              <div class="bt-book-info">
+                <h4 class="bt-book-title">{{ book.title|truncatechars:30 }}</h4>
+                <p class="bt-book-author">{{ book.author }}</p>
+                <div class="bt-book-footer">
+                  <span class="bt-book-type"
+                    >{{ book.get_transfer_type_display }}</span
+                  >
+                  {% if book.price %}
+                  <span class="bt-book-price">₽{{ book.price }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+            {% if is_owner %}
+            <form
+              class="bt-book-actions"
+              method="post"
+              action="{% url 'webapp:toggle_favorite' book.id %}"
+            >
+              {% csrf_token %}
+              <input
+                type="hidden"
+                name="next"
+                value="{{ request.get_full_path }}"
+              />
+              <button
+                class="bt-icon-btn"
+                type="submit"
+                title="Убрать из избранного"
+              >
+                ★
+              </button>
+            </form>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% if favorite_books.has_other_pages %}
+        <div class="bt-profile-pagination">
+          {% if favorite_books.has_previous %}
+          <a
+            href="?tab=favorites&favorites_page={{ favorite_books.previous_page_number }}"
+            class="bt-page-link"
+            >Назад</a
+          >
+          {% endif %}
+          <span class="bt-page-current"
+            >Страница {{ favorite_books.number }} из {{
+            favorite_books.paginator.num_pages }}</span
+          >
+          {% if favorite_books.has_next %}
+          <a
+            href="?tab=favorites&favorites_page={{ favorite_books.next_page_number }}"
+            class="bt-page-link"
+            >Вперёд</a
+          >
+          {% endif %}
+        </div>
+        {% endif %} {% else %}
+        <div class="bt-empty-state">
+          <div class="bt-empty-icon">⭐</div>
+          <h3>Избранное</h3>
+          <p>Здесь будут сохранённые книги</p>
+        </div>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script src="{% static 'js/profile.js' %}?v=book-delete-20260514"></script>
+{% endblock %}

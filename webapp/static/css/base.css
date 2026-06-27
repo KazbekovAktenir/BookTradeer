@@ -1,0 +1,785 @@
+/* static/css/base.css */
+@import url('variables.css');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-page);
+    min-height: 100vh;
+    color: var(--text-dark);
+}
+
+:root {
+    --primary-purple: #9047C7;
+    --gradient-start: #7B3FE4;
+    --gradient-end: #1E91FB;
+    --purple-light: #f3e8ff;
+    --purple-lighter: #faf5ff;
+    --gray-100: #f7fafc;
+    --gray-200: #edf2f7;
+    --gray-300: #e2e8f0;
+    --gray-500: #a0aec0;
+    --gray-600: #718096;
+    --gray-800: #2d3748;
+    --white: #ffffff;
+    --success: #48bb78;
+    --warning: #ed8936;
+    --danger: #f56565;
+}
+
+/* Виджет кнопка */
+.exchanges-widget {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 1040;
+}
+
+.exchanges-widget-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: white;
+    min-width: 64px;
+    min-height: 64px;
+}
+
+.exchanges-widget-btn:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+.widget-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--danger);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+}
+
+.widget-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Модальное окно */
+.exchanges-modal .modal-dialog {
+    max-width: 900px;
+    height: 80vh;
+    margin: 10vh auto;
+}
+
+.exchanges-modal .modal-content {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.exchanges-header {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: white;
+    border: none;
+    padding: 20px 24px;
+}
+
+/* Двухпанельный layout */
+.exchanges-layout {
+    display: flex;
+    height: 100%;
+    min-height: 500px;
+}
+
+.exchanges-list-panel {
+    width: 40%;
+    min-width: 300px;
+    max-width: 360px;
+    background: var(--gray-100);
+    border-right: 1px solid var(--gray-200);
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+}
+
+/* Карточки обменов */
+.exchange-card {
+    position: relative;
+    padding: 16px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.exchange-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-color: var(--purple-light);
+}
+
+.exchange-card.active {
+    border-color: var(--primary-purple);
+    background: var(--purple-lighter);
+}
+
+.exchange-pending { border-left: 4px solid var(--warning); }
+.exchange-completed { border-left: 4px solid var(--success); }
+.exchange-accepted {
+    border-left: 4px solid #17a2b8;
+}
+.exchange-rejected {
+    border-left: 4px solid #dc3545;
+    opacity: 0.7;
+}
+.partner-avatar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.partner-avatar img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--gray-200);
+}
+
+.partner-name {
+    font-weight: 600;
+    color: var(--gray-800);
+    font-size: 0.95rem;
+}
+
+.exchange-status-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-pending { background: #fef3c7; color: #92400e; }
+.status-accepted { background: #d1fae5; color: #065f46; }
+.status-rejected { background: #fee2e2; color: #991b1b; }
+.status-completed { background: #dbeafe; color: #1e40af; }
+.status-cancelled { background: #f3f4f6; color: #4b5563; }
+
+
+/* Кнопки действий */
+.exchange-actions {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* Бейдж статуса */
+.exchange-status-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-pending { background: #fff3cd; color: #856404; }
+.status-accepted { background: #d1ecf1; color: #0c5460; }
+.status-completed { background: #d4edda; color: #155724; }
+.status-rejected { background: #f8d7da; color: #721c24; }
+
+/* Мета информация */
+.exchange-meta {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #888;
+}
+
+.unread-badge {
+    background: #dc3545;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+
+.book-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    margin-bottom: 4px;
+}
+
+.book-label {
+    color: var(--gray-500);
+    font-weight: 500;
+    min-width: 70px;
+}
+
+.book-title {
+    color: var(--gray-800);
+    font-weight: 500;
+}
+
+.unread-badge {
+    background: var(--primary-purple);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Чат */
+.chat-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--gray-500);
+    text-align: center;
+    padding: 40px;
+}
+
+.chat-active {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.chat-header-info {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.partner-avatar-sm {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--gray-200);
+}
+
+.partner-name-chat {
+    display: block;
+    font-weight: 600;
+    color: var(--gray-800);
+    font-size: 1rem;
+}
+
+.proposal-status-small {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--gray-500);
+}
+
+/* Карточка предложения - системное сообщение */
+.proposal-system-card {
+    margin: 16px 20px;
+    background: linear-gradient(135deg, var(--purple-lighter), var(--white));
+    border: 2px solid var(--purple-light);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.proposal-card-header {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.proposal-card-body {
+    padding: 16px;
+}
+
+/* Область сообщений */
+.chat-messages-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--gray-100);
+}
+
+/* Стили сообщений с {% if message.sender == user %} */
+.chat-message {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    position: relative;
+    animation: messageSlide 0.3s ease;
+}
+
+@keyframes messageSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Сообщение пользователя - фиолетовое */
+.chat-message-own {
+    align-self: flex-end;
+    background: var(--primary-purple);
+    color: white;
+    border-bottom-right-radius: 6px;
+}
+
+.chat-message-own .message-author {
+    color: rgba(255,255,255,0.8);
+}
+
+.chat-message-own .message-time {
+    color: rgba(255,255,255,0.7);
+}
+
+/* Сообщение собеседника - светло-серое */
+.chat-message-other {
+    align-self: flex-start;
+    background: var(--white);
+    color: var(--gray-800);
+    border: 1px solid var(--gray-200);
+    border-bottom-left-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+
+.chat-message-other .message-author {
+    color: var(--primary-purple);
+    font-weight: 600;
+}
+
+.chat-message-other .message-time {
+    color: var(--gray-500);
+}
+
+/* Системное сообщение */
+.chat-message-system {
+    align-self: center;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: white;
+    text-align: center;
+    max-width: 90%;
+    font-size: 0.9rem;
+}
+
+.message-author {
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.message-text {
+    line-height: 1.5;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+}
+
+.message-time {
+    font-size: 0.75rem;
+    margin-top: 6px;
+    text-align: right;
+}
+
+/* Форма отправки */
+.chat-input-form {
+    padding: 16px 20px;
+    background: var(--white);
+    border-top: 1px solid var(--gray-200);
+}
+
+.chat-textarea {
+    resize: none;
+    border: 2px solid var(--gray-200) !important;
+    border-radius: 24px !important;
+    padding: 12px 20px !important;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.chat-textarea:focus {
+    border-color: var(--primary-purple) !important;
+    box-shadow: 0 0 0 4px var(--purple-light) !important;
+}
+
+.btn-send-message {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    border: none;
+    color: white;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 12px;
+    transition: all 0.2s ease;
+}
+
+.btn-send-message:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(123, 63, 228, 0.4);
+}
+
+.chat-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--gray-500);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gray-400);
+    animation: pulse 2s infinite;
+}
+
+.status-dot.connected { background: var(--success); animation: none; }
+.status-dot.disconnected { background: var(--danger); animation: none; }
+
+
+.exchanges-modal .modal-body {
+    overflow: hidden !important;
+}
+
+/* Общий layout */
+.exchanges-layout {
+    display: flex;
+    height: 100%;
+    max-height: 70vh; /* или нужная высота */
+}
+
+/* Левая панель - список обменов */
+.exchanges-list-panel {
+    width: 320px;
+    overflow-y: auto;
+    border-right: 1px solid #e5e7eb;
+    padding: 1rem;
+}
+
+/* Правая панель - чат */
+.chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* Активный чат - flex колонка */
+.chat-active {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+}
+
+/* Фиксированная шапка чата */
+.chat-header-info {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1rem;
+    flex-shrink: 0;
+}
+
+/* Скролл сообщений */
+.chat-messages-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+/* Фиксированная форма ввода */
+.chat-input-form {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    padding: 1rem;
+    flex-shrink: 0;
+}
+
+/* Пустое состояние */
+.chat-empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #6b7280
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .exchanges-widget {
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .exchanges-widget-btn {
+        min-width: 56px;
+        min-height: 56px;
+        padding: 12px 16px;
+    }
+    
+    .widget-label {
+        display: none;
+    }
+    
+    .exchanges-modal .modal-dialog {
+        max-width: 100%;
+        height: 100vh;
+        margin: 0;
+    }
+    
+    .exchanges-modal .modal-content {
+        border-radius: 0;
+        height: 100vh;   
+    }
+    
+    .exchanges-layout {
+        flex-direction: column;
+    }
+    
+    .exchanges-list-panel {
+        width: 100%;
+        max-width: none;
+        border-right: none;
+        border-bottom: 1px solid var(--gray-200);
+        max-height: 40vh;
+    }
+    
+    .exchanges-list-panel.mobile-hidden {
+        display: none;
+    }
+    
+    .chat-panel.mobile-full {
+        height: calc(100vh - 70px);
+    }
+    
+    .chat-message {
+        max-width: 90%;
+    }
+    
+    .proposal-system-card {
+        margin: 12px 16px;
+    }
+}
+
+/* Навбар */
+.km-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    min-height: var(--navbar-height);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    z-index: 1000;
+    box-shadow: var(--shadow-md);
+}
+
+.km-navbar-brand {
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.km-navbar-menu {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    min-width: 0;
+}
+
+.km-navbar-link {
+    color: var(--text-primary);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    transition: background 0.3s;
+    white-space: nowrap;
+}
+
+.km-navbar-link:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+.km-navbar-btn {
+    background: var(--bg-white);
+    color: var(--primary-color);
+    padding: 8px 20px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+}
+
+.km-navbar-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Основной контент с отступом под навбар */
+.km-main-content {
+    margin-top: var(--navbar-height);
+    padding: 20px;
+    min-height: calc(100vh - var(--navbar-height));
+}
+
+/* Утилиты */
+.km-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Адаптив навбара */
+@media (max-width: 768px) {
+    .km-navbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    
+    .km-navbar-brand {
+        font-size: 1.2rem;
+    }
+
+    .km-navbar-menu {
+        width: 100%;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: thin;
+    }
+
+    .km-navbar-link,
+    .km-navbar-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        padding: 7px 12px;
+        font-size: 13px;
+        flex: 0 0 auto;
+    }
+
+    .km-main-content {
+        margin-top: calc(var(--navbar-height) + 48px);
+        padding: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .km-navbar-brand {
+        font-size: 1.05rem;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .km-navbar-link,
+    .km-navbar-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 390px) {
+    .km-navbar {
+        min-height: 96px;
+        gap: 6px;
+        padding: 8px 10px;
+    }
+
+    .km-navbar-menu {
+        gap: 6px;
+    }
+
+    .km-navbar-link,
+    .km-navbar-btn {
+        min-height: 30px;
+        padding: 5px 9px;
+        font-size: 12px;
+    }
+
+    .km-main-content {
+        margin-top: 106px;
+        padding: 8px;
+    }
+}

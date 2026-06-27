@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/styles.css' %}?v=signin-errors-20260513">
+{% endblock %}
+{% block content %}
+<div class="page-container">
+    <div class="form-section">
+        <h2>Create Account</h2>
+        <p>Join the community today.</p>
+
+        <form id="signup-form" method="post" action="{% url 'webapp:signup' %}">
+            {% csrf_token %}
+
+            <input type="text" name="username" class="form-control" placeholder="Username" required>
+            <input type="email" name="email" class="form-control" placeholder="Email" required>
+
+            <div class="password-wrapper">
+                <input type="password" name="password1" id="signup-password1" class="form-control" placeholder="Password" required>
+                <button class="toggle-password" type="button" data-target="signup-password1" aria-label="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="password-wrapper">
+                <input type="password" name="password2" id="signup-password2" class="form-control" placeholder="Confirm Password" required>
+                <button class="toggle-password" type="button" data-target="signup-password2" aria-label="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
+            </div>
+
+            <input type="text" name="fullname" class="form-control" placeholder="Full Name">
+            <input type="text" name="country" class="form-control" placeholder="Country">
+
+            <button type="submit" class="btn-submit" data-loading-text="Creating account...">Register</button>
+        </form>
+
+        <p class="form-footer">
+            Already have an account? <a href="{% url 'webapp:signin' %}">Login</a>
+        </p>
+    </div>
+
+    <div class="welcome-section">
+        <h1>Welcome Back.</h1>
+        <p>Digital library at your fingertips. Discover, trade, and read with ease.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/signup.js' %}?v=signup-errors-20260513"></script>
+{% endblock %}

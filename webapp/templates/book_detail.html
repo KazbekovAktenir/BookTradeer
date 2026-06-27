@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/book_detail.css' %}?v=mobile-fixes-20260513">
+{% endblock %}
+
+{% block content %}
+<div class="book-page">
+    <div class="breadcrumbs">
+        <a href="{% url 'webapp:home' %}">Главная</a> <span>/</span>
+        {% if book.category.parent %}
+        <a href="#">{{ book.category.parent.name }}</a> <span>/</span>
+        {% endif %}
+        <a href="#">{{ book.category.name }}</a> <span>/</span>
+        <span style="color: var(--gold-accent);">{{ book.title }}</span>
+    </div>
+
+    <main class="main-container">
+        <div class="book-layout">
+            <div class="book-cover-section">
+                <div class="book-cover" {% if book.cover_image %}
+                    style="background: url('{{ book.cover_image.url }}') center/cover;" {% endif %}>
+                    {% if not book.cover_image %}
+                    <div class="cover-title">{{ book.title }}</div>
+                    <div class="cover-ornament">⚜</div>
+                    <div class="cover-author">{{ book.author }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="book-actions">
+                    {% if book.book_file %}
+                    <a href="{% url 'webapp:book_read' book.pk %}" class="btn btn-primary">
+                        {% if book.owner == request.user %}📖 Читать полностью{% else %}📖 Читать демо{% endif %}
+                    </a>
+                    {% else %}
+                    <button class="btn btn-primary" disabled>
+                        {% if book.owner == request.user %}📖 Файл не загружен{% else %}📖 Демо недоступно{% endif %}
+                    </button>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'webapp:toggle_favorite' book.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="btn btn-secondary" type="submit">
+                            {% if is_favorite %}★ В избранном{% else %}☆ Добавить в избранное{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if book.owner == request.user %}
+                    <a href="{% url 'webapp:book_edit' book.id %}" class="btn btn-secondary">✏️ Редактировать</a>
+                    {% elif can_create_exchange %}
+                    <button class="btn btn-secondary" onclick="openExchangeModal()">🔄 Предложить обмен</button>
+                    {% else %}
+                    <button class="btn btn-secondary" disabled>Книга уже в обмене</button>
+                    {% endif %}
+
+                    <div style="text-align: center; color: var(--gold-dim); margin-top: 10px;">
+                        👁 Просмотров: {{ book.views_count }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="book-info">
+                <div class="book-header">
+                    {% if book.owner == request.user %}
+                    <span class="owner-badge">Моя книга</span>
+                    {% endif %}
+                    <h1 class="book-title">{{ book.title }}</h1>
+                    <p class="book-subtitle">{{ book.author }}</p>
+
+                    <div class="book-meta">
+                        <div class="meta-item">
+                            <span class="label">Издательство:</span>
+                            <span>{{ book.publisher|default:"Не указано" }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="label">Год:</span>
+                            <span>{{ book.year_published|default:"-" }}</span>
+                        </div>
+                    </div>
+                    <div class="transfer-info" style="margin-top: 15px; padding: 10px; background: rgba(0,0,0,0.05); border-radius: 4px;">
+                        <span class="label">Тип передачи:</span>
+                        <span style="font-weight: bold; color: var(--gold-accent);">
+                            {{ book.get_transfer_type_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="owner-card" style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, rgba(212,175,55,0.08) 0%, rgba(212,175,55,0.02) 100%); border: 1px solid rgba(212,175,55,0.2); border-radius: 12px; display: flex; align-items: center; gap: 16px;">
+                    <div class="owner-avatar" style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-accent) 0%, #c9a227 100%); display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; flex-shrink: 0; box-shadow: 0 2px 8px rgba(212,175,55,0.3);">
+                        {% if book.owner.avatar %}
+                        <img src="{{ book.owner.avatar.url }}" alt="{{ book.owner.username }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        {% else %}
+                        {{ book.owner.username|first|upper }}
+                        {% endif %}
+                    </div>
+                    <div class="owner-info" style="flex: 1;">
+                        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-dim); margin-bottom: 4px;">Владелец</div>
+                        <div style="font-size: 18px; font-weight: 600; color: var(--text-primary);">{{ book.owner.username }}</div>
+                        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
+                            {% if book.owner.city %}
+                            📍 {{ book.owner.city }}
+                            {% endif %}
+                            {% if book.owner.reputation %}
+                        <span style="margin-left: 12px;">⭐ {{ book.owner.reputation|floatformat:1 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <a href="{% url 'webapp:user_profile' book.owner.id %}" class="btn btn-secondary" style="flex-shrink: 0; padding: 8px 20px; font-size: 13px;">
+                        Профиль
+                    </a>
+                </div>
+                <div class="description-section">
+                    {% if book.transfer_terms %}
+                    <div class="transfer-terms-section" style="margin-top: 20px;">
+                        <h2 class="section-title">Условия передачи</h2>
+                        <div class="transfer-terms-text" style="padding: 15px; background: rgba(0,0,0,0.03); border-radius: 4px; border-left: 3px solid var(--gold-accent);">
+                            {{ book.transfer_terms|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    <h2 class="section-title">Описание</h2>
+                    <div class="description-text">
+                        {{ book.description|linebreaks }}
+                    </div>
+                </div>
+
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">ISBN</span>
+                        <span class="detail-value">{{ book.isbn|default:"---" }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Страниц</span>
+                        <span class="detail-value">{{ book.pages|default:"?" }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Категория</span>
+                        <span class="detail-value">{{ book.category.name }}</span>
+                    </div>
+                </div>
+
+                <div class="tags-section">
+                    {% for tag in book.tags.all %}
+                    <span class="tag {{ tag.color }}">
+                        {{ tag.name }}{% if tag.is_adult %} (18+){% endif %}
+                    </span>
+                    {% endfor %}
+                </div>
+
+                {% if photos %}
+                <div class="similar-books"
+                    style="border-top: 1px solid rgba(0,0,0,0.1); margin-top: 20px; padding-top: 20px;">
+                    <h2 class="section-title">Фото состояния</h2>
+                    <div class="books-grid">
+                        {% for photo in photos %}
+                        <a href="{{ photo.image.url }}" target="_blank">
+                            <img src="{{ photo.image.url }}"
+                                style="width: 100px; height: 150px; object-fit: cover; border-radius: 4px; border: 2px solid var(--gold-accent);">
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+    {% if book.owner != request.user and can_create_exchange %}
+    <div id="exchangeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Предложить обмен</h3>
+                <button class="modal-close" onclick="closeExchangeModal()">&times;</button>
+            </div>
+
+            <form id="exchangeForm" method="post" action="{% url 'webapp:create_proposal' book.id %}">
+                {% csrf_token %}
+
+                <div class="modal-body">
+                    <div class="exchange-book-info">
+                        <strong>Книга:</strong> {{ book.title }} ({{ book.owner.username }})
+                    </div>
+
+                    <div class="form-group">
+                        <label>Тип предложения:</label>
+                        <select name="proposal_type" class="form-control" onchange="toggleOfferedBook(this.value)">
+                            {% for key, value in book.TRANSFER_TYPE_CHOICES %}
+                            <option value="{{ key }}" {% if key == book.transfer_type %}selected{% endif %}>
+                                {{ value }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="offeredBookGroup">
+                        <label>Ваша книга для обмена:</label>
+                        <select name="offered_book" class="form-control">
+                            <option value="">— Выберите книгу —</option>
+                            {% for user_book in user_books %}
+                            <option value="{{ user_book.id }}">{{ user_book.title }}</option>
+                            {% empty %}
+                            <option value="" disabled>Нет доступных книг</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-help">Для типа "Обмен" выберите книгу, которую готовы предложить.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Сообщение владельцу:</label>
+                        <textarea name="message" class="form-control" rows="3"
+                            placeholder="Напишите предложение..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeExchangeModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Отправить предложение</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/book_detail.js' %}?v=exchange-required-20260513"></script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Карта - Book Trader{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="{% static 'css/map.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="bt-map-page">
+    <header class="bt-map-header">
+        <div>
+            <h1>Карта Book Trader</h1>
+            <p>Пользователи отмечены синим цветом.</p>
+        </div>
+        <div class="bt-map-actions">
+            {% if user.is_authenticated %}
+            <button class="bt-map-location-btn" id="updateLocationBtn" type="button">
+                Обновить мою геолокацию
+            </button>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="bt-map-shell">
+        <form class="bt-map-search" id="mapSearchForm">
+            <label>
+                Радиус, км
+                <input id="radiusInput" type="number" min="0.1" max="1000" step="0.1" value="5">
+            </label>
+            <label>
+                Широта
+                <input id="latInput" type="number" min="-90" max="90" step="0.000001" placeholder="lat">
+            </label>
+            <label>
+                Долгота
+                <input id="lngInput" type="number" min="-180" max="180" step="0.000001" placeholder="lng">
+            </label>
+            <button class="bt-map-search-btn" type="submit">Найти рядом</button>
+            <button class="bt-map-reset-btn" id="mapResetBtn" type="button">Показать все</button>
+            <span class="bt-map-search-status" id="mapSearchStatus"></span>
+        </form>
+        <div
+            id="bookTraderMap"
+            class="bt-map"
+            {% if user.is_authenticated %}
+            data-current-user-id="{{ user.id }}"
+            {% if user.latitude and user.longitude %}
+            data-current-lat="{{ user.latitude }}"
+            data-current-lng="{{ user.longitude }}"
+            {% endif %}
+            {% endif %}
+        ></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/map.js' %}"></script>
+{% endblock %}

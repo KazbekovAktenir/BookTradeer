@@ -1,0 +1,252 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Отзывы о
+пользователе — BookTrader{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="{% static 'css/reviews.css' %}?v=base-layout-20260514"
+/>
+{% endblock %} {% block content %}
+<div class="reviews-page">
+  <!-- Шапка профиля -->
+  <div class="profile-header">
+    <div class="profile-avatar">
+      {% if target_user.avatar %}
+      <img
+        src="{{ target_user.avatar.url }}"
+        alt="{{ target_user.username }}"
+      />
+      {% else %}
+      <div class="avatar-placeholder">
+        {{ target_user.username|first|upper }}
+      </div>
+      {% endif %}
+    </div>
+    <div class="profile-info">
+      <h1 class="profile-name">{{ target_user.username }}</h1>
+      <p class="profile-stats">
+        <span class="stat-item">
+          <span class="stat-value">{{ total_reviews }}</span>
+          <span class="stat-label">отзывов</span>
+        </span>
+        <span class="stat-divider">·</span>
+        <span class="stat-item">
+          <span class="stat-value">{{ avg_score|default:"—" }}</span>
+          <span class="stat-label">средняя оценка</span>
+        </span>
+      </p>
+      <div class="rating-breakdown">
+        {% for star, count, percent in rating_distribution %}
+        <div class="rating-bar-row">
+          <span class="rating-label">{{ star }} ★</span>
+          <div class="rating-bar-bg">
+            <div class="rating-bar-fill"></div>
+          </div>
+          <span class="rating-count">{{ count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Форма отзыва (показывается если можно оставить отзыв) -->
+  {% if can_review and user.is_authenticated %}
+  <div class="review-form-section" id="reviewFormSection">
+    <h3 class="section-title">Оставить отзыв</h3>
+    <form
+      method="post"
+      action="{% url 'webapp:add_review' target_user.id %}"
+      class="review-form"
+      id="reviewForm"
+    >
+      {% csrf_token %}
+      <input type="hidden" name="exchange_id" value="{{ exchange_id }}" />
+
+      <div class="form-group">
+        <label class="form-label">Ваша оценка</label>
+        <div class="star-rating" id="starRating">
+          <button
+            type="button"
+            class="star-btn"
+            data-value="1"
+            aria-label="1 звезда"
+          >
+            ★
+          </button>
+          <button
+            type="button"
+            class="star-btn"
+            data-value="2"
+            aria-label="2 звезды"
+          >
+            ★
+          </button>
+          <button
+            type="button"
+            class="star-btn"
+            data-value="3"
+            aria-label="3 звезды"
+          >
+            ★
+          </button>
+          <button
+            type="button"
+            class="star-btn"
+            data-value="4"
+            aria-label="4 звезды"
+          >
+            ★
+          </button>
+          <button
+            type="button"
+            class="star-btn"
+            data-value="5"
+            aria-label="5 звезд"
+          >
+            ★
+          </button>
+        </div>
+        <input type="hidden" name="score" id="scoreInput" value="" />
+        <span class="score-text" id="scoreText"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="comment" class="form-label">Комментарий</label>
+        <textarea
+          name="comment"
+          id="comment"
+          class="form-textarea"
+          rows="4"
+          placeholder="Расскажите о вашем опыте обмена..."
+          maxlength="1000"
+        ></textarea>
+        <span class="char-counter"><span id="charCount">0</span> / 1000</span>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+          Отправить отзыв
+        </button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- Список отзывов -->
+  <div class="reviews-list-section">
+    <h3 class="section-title">
+      Все отзывы {% if reviews %}
+      <span class="reviews-count">({{ total_reviews }})</span>
+      {% endif %}
+    </h3>
+
+    {% if reviews %}
+    <div class="reviews-list" id="reviewsList">
+      {% for review in reviews %}
+      <article class="review-card" data-review-id="{{ review.id }}">
+        <div class="review-header">
+          <div class="reviewer-info">
+            <div class="reviewer-avatar">
+              {% if review.author.avatar %}
+              <img
+                src="{{ review.author.avatar.url }}"
+                alt="{{ review.author.username }}"
+              />
+              {% else %}
+              <span class="avatar-small"
+                >{{ review.author.username|first|upper }}</span
+              >
+              {% endif %}
+            </div>
+            <div class="reviewer-meta">
+              <span class="reviewer-name">{{ review.author.username }}</span>
+              <span class="review-date"
+                >{{ review.created_at|date:"d M Y" }}</span
+              >
+            </div>
+          </div>
+          <div class="review-score">
+            {% for i in "12345" %} {% if forloop.counter <= review.score %}
+            <span class="star filled">★</span>
+            {% else %}
+            <span class="star empty">★</span>
+            {% endif %} {% endfor %}
+          </div>
+        </div>
+        <div class="review-body">
+          <p class="review-comment">
+            {{ review.comment|linebreaksbr|default:"<em class="no-comment"
+              >Без комментария</em
+            >" }}
+          </p>
+        </div>
+        <div class="review-footer">
+          <span class="exchange-link">
+            Обмен: {% if review.exchange.offered_book %}{{
+            review.exchange.offered_book.title }}{% else
+            %}&#1055;&#1086;&#1076;&#1072;&#1088;&#1086;&#1082;{% endif %} ↔ {{
+            review.exchange.requested_book.title }}
+          </span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <!-- Пагинация -->
+    {% if is_paginated %}
+    <nav class="pagination" aria-label="Навигация по страницам">
+      {% if page_obj.has_previous %}
+      <a
+        href="?page={{ page_obj.previous_page_number }}"
+        class="page-link page-prev"
+      >
+        ← Назад
+      </a>
+      {% else %}
+      <span class="page-link page-prev disabled">← Назад</span>
+      {% endif %}
+
+      <div class="page-numbers">
+        {% if page_obj.number > 3 %}
+        <a href="?page=1" class="page-number">1</a>
+        {% if page_obj.number > 4 %}
+        <span class="page-dots">...</span>
+        {% endif %} {% endif %} {% for num in page_range %} {% if num ==
+        page_obj.number %}
+        <span class="page-number active">{{ num }}</span>
+        {% else %}
+        <a href="?page={{ num }}" class="page-number">{{ num }}</a>
+        {% endif %} {% endfor %} {% if page_obj.number <
+        paginator.num_pages|add:"-2" %} {% if page_obj.number <
+        paginator.num_pages|add:"-3" %}
+        <span class="page-dots">...</span>
+        {% endif %}
+        <a href="?page={{ paginator.num_pages }}" class="page-number"
+          >{{ paginator.num_pages }}</a
+        >
+        {% endif %}
+      </div>
+
+      {% if page_obj.has_next %}
+      <a
+        href="?page={{ page_obj.next_page_number }}"
+        class="page-link page-next"
+      >
+        Вперед →
+      </a>
+      {% else %}
+      <span class="page-link page-next disabled">Вперед →</span>
+      {% endif %}
+    </nav>
+    {% endif %} {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">💬</div>
+      <h4 class="empty-title">Пока нет отзывов</h4>
+      <p class="empty-text">
+        Будьте первым, кто оставит отзыв об этом пользователе
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script src="{% static 'js/reviews.js' %}"></script>
+{% endblock %}

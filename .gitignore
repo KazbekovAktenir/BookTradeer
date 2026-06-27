@@ -1,0 +1,21 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+ENV/
+
+# Database (Keep your local DB private)
+db.sqlite3
+
+# Media/Uploads (Don't sync user-uploaded images)
+media/
+
+# Static collected (Only if using collectstatic)
+staticfiles/
+
+# Environment variables / Secrets
+.env

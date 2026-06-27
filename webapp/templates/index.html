@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h2>WebSocket Image Processor</h2>
+    <input type="file" id="imageInput" accept="image/*">
+    <br><br>
+    <div style="display: flex; gap: 20px;">
+        <img id="original" style="max-width: 300px;" title="Original">
+        <img id="result" style="max-width: 300px; border: 2px solid green;" title="Processed">
+    </div>
+
+    <script>
+        const socket = new WebSocket('ws://' + window.location.host + '/ws/image/');
+
+        document.getElementById('imageInput').onchange = function(e) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+
+            // Preview local image
+            document.getElementById('original').src = URL.createObjectURL(file);
+
+            reader.onload = function() {
+                // Send binary data to server
+                socket.send(reader.result);
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        socket.onmessage = function(e) {
+            // Receive processed binary data
+            const blob = new Blob([e.data], { type: "image/jpeg" });
+            document.getElementById('result').src = URL.createObjectURL(blob);
+        };
+    </script>
+</body>
+</html>

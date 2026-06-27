@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} — Book Trader{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/leave_review.css' %}">
+{% endblock %}
+{% block content %}
+    <!-- Toast для уведомлений -->
+    <div class="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast align-items-center text-white bg-{{ message.tags }} border-0 show" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8 ">
+                
+                <div class="review-card animate-in">
+                    <!-- Header с информацией о пользователе -->
+                    <div class="review-header text-center">
+                        <h2 class="mb-3"><i class="bi bi-star-fill me-2"></i>Оставить отзыв</h2>
+                        <p class="mb-0 opacity-75">Поделитесь впечатлениями об обмене</p>
+                        
+                        <div class="mt-4">
+                            {% if target_user.profile.avatar %}
+                                <img src="{{ target_user.profile.avatar.url }}" alt="{{ target_user.username }}" class="user-avatar mb-2">
+                            {% else %}
+                                <div class="user-avatar bg-white text-primary d-flex align-items-center justify-content-center mx-auto mb-2" style="font-size: 2rem;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                            {% endif %}
+                            <h4 class="mb-0">{{ target_user.get_full_name|default:target_user.username }}</h4>
+                            <small class="opacity-75">@{{ target_user.username }}</small>
+                        </div>
+
+                        <!-- Информация об обмене -->
+                        <div class="exchange-info mt-4">
+                            <small class="d-block mb-2 opacity-75">Обмен завершен</small>
+                            <div class="row align-items-center g-2">
+                                <div class="col-md-5 text-md-end">
+                                    <div class="d-flex align-items-center justify-content-md-end gap-2">
+                                        <span class="small">{{ proposal.sender_book.title|truncatechars:20 }}</span>
+                                        {% if proposal.sender_book.cover %}
+                                            <img src="{{ proposal.sender_book.cover.url }}" class="book-cover" alt="">
+                                        {% else %}
+                                            <div class="book-cover bg-white d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-book text-primary"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <i class="bi bi-arrow-left-right fs-4 opacity-75"></i>
+                                </div>
+                                <div class="col-md-5 text-md-start">
+                                    <div class="d-flex align-items-center justify-content-md-start gap-2">
+                                        {% if proposal.receiver_book.cover %}
+                                            <img src="{{ proposal.receiver_book.cover.url }}" class="book-cover" alt="">
+                                        {% else %}
+                                            <div class="book-cover bg-white d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-book text-primary"></i>
+                                            </div>
+                                        {% endif %}
+                                        <span class="small">{{ proposal.receiver_book.title|truncatechars:20 }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Форма отзыва -->
+                    <div class="rating-section">
+                        <form method="post" id="reviewForm" novalidate>
+                            {% csrf_token %}
+                            
+                            <!-- Звездный рейтинг -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-center d-block mb-3">Ваша оценка</label>
+                                <div class="star-rating" id="starRating">
+                                    <input type="radio" id="star5" name="score" value="5" required>
+                                    <label for="star5" title="Отлично"><i class="bi bi-star-fill"></i></label>
+                                    
+                                    <input type="radio" id="star4" name="score" value="4">
+                                    <label for="star4" title="Хорошо"><i class="bi bi-star-fill"></i></label>
+                                    
+                                    <input type="radio" id="star3" name="score" value="3">
+                                    <label for="star3" title="Нормально"><i class="bi bi-star-fill"></i></label>
+                                    
+                                    <input type="radio" id="star2" name="score" value="2">
+                                    <label for="star2" title="Плохо"><i class="bi bi-star-fill"></i></label>
+                                    
+                                    <input type="radio" id="star1" name="score" value="1">
+                                    <label for="star1" title="Ужасно"><i class="bi bi-star-fill"></i></label>
+                                </div>
+                                <div class="rating-text" id="ratingText">Выберите оценку</div>
+                                <div class="validation-hint text-center" id="ratingHint">
+                                    <i class="bi bi-info-circle me-1"></i>Нажмите на звезду для оценки
+                                </div>
+                            </div>
+
+                            <!-- Комментарий -->
+                            <div class="mb-4">
+                                <label for="comment" class="form-label fw-bold">Комментарий</label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="comment" 
+                                    name="comment" 
+                                    placeholder="Расскажите о вашем опыте обмена. Как прошла встреча? В каком состоянии была книга?"
+                                    maxlength="1000"
+                                ></textarea>
+                                <div class="char-counter">
+                                    <span id="charCount">0</span> / 1000
+                                </div>
+                                <div class="validation-hint" id="commentHint">
+                                    <i class="bi bi-check-circle me-1"></i>Необязательно, но поможет другим пользователям
+                                </div>
+                            </div>
+
+                            <!-- Кнопки -->
+                            <div class="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-center mt-5">
+                                <a href="{% url 'webapp:my_profile' %}" class="btn btn-cancel order-2 order-md-1">
+                                    <i class="bi bi-x-lg me-2"></i>Отмена
+                                </a>
+                                <button type="submit" class="btn btn-submit order-1 order-md-2" id="submitBtn" disabled>
+                                    <i class="bi bi-send-fill me-2"></i>Оставить отзыв
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Дополнительная информация -->
+                <div class="text-center mt-4 text-muted small">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Ваш отзыв будет опубликован после проверки на соответствие правилам сообщества
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/leave_review.js' %}"></script>
+{% endblock %}

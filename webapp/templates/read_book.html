@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ book.title }} — Чтение | BookTrader{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/read_book.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="reader-container reader-mode-{{ reader_mode }}" id="reader" data-book-id="{{ book.pk }}" data-reader-mode="{{ reader_mode }}" data-book-file-url="{{ book_file_url }}">
+    <!-- Прогресс-бар -->
+    <div class="reader-progress-wrapper">
+        <div class="reader-progress-track">
+            <div class="reader-progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        <span class="reader-progress-text" id="progressText">0%</span>
+    </div>
+
+    <!-- Header читалки -->
+    <header class="reader-header">
+        <div class="reader-header-content">
+            <a href="{% url 'webapp:book_detail' book.pk %}" class="reader-back-btn" title="Назад к книге">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            
+            <div class="reader-book-info">
+                <h1 class="reader-book-title">{{ book.title }}</h1>
+                <p class="reader-book-author">
+                    {{ book.author }}{% if is_demo %} · демо-версия{% endif %}
+                </p>
+            </div>
+            
+            <div class="reader-header-actions">
+                <button class="reader-btn reader-btn-settings" id="settingsBtn" title="Настройки чтения" aria-label="Настройки чтения">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Панель настроек -->
+    <div class="reader-settings-panel" id="settingsPanel">
+        <div class="reader-settings-content">
+            <h3 class="reader-settings-title">Настройки чтения</h3>
+            
+            <div class="reader-settings-group">
+                <label class="reader-settings-label">Размер шрифта</label>
+                <div class="reader-font-controls">
+                    <button class="reader-font-btn" id="decreaseFont" title="Уменьшить шрифт" aria-label="Уменьшить шрифт">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14"/>
+                        </svg>
+                    </button>
+                    <span class="reader-font-size" id="fontSizeValue">18px</span>
+                    <button class="reader-font-btn" id="increaseFont" title="Увеличить шрифт" aria-label="Увеличить шрифт">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="reader-settings-group">
+                <label class="reader-settings-label">Режим отображения</label>
+                <div class="reader-view-modes">
+                    <button class="reader-view-btn active" data-mode="paginated" title="Постраничный">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <path d="M3 9h18"/>
+                        </svg>
+                        <span>Страницы</span>
+                    </button>
+                    <button class="reader-view-btn" data-mode="scrolled" title="Прокрутка">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>
+                        </svg>
+                        <span>Прокрутка</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="reader-settings-group">
+                <label class="reader-settings-label">Межстрочный интервал</label>
+                <div class="reader-line-height-controls">
+                    <button class="reader-line-btn" data-height="1.4">Компактный</button>
+                    <button class="reader-line-btn active" data-height="1.8">Обычный</button>
+                    <button class="reader-line-btn" data-height="2.2">Разреженный</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Оверлей для закрытия настроек -->
+    <div class="reader-settings-overlay" id="settingsOverlay"></div>
+
+    <!-- Область чтения -->
+    <div class="reader-viewport" id="readerViewport">
+        <article class="reader-content" id="readerContent">
+            {{ book_content|safe }}
+        </article>
+         <div class="reader-epub-container" id="epubReader" style="display:none;"></div>
+    </div>
+
+    <!-- Навигация -->
+    <nav class="reader-navigation" id="readerNavigation">
+        <button class="reader-nav-btn reader-nav-prev" id="prevBtn" title="Предыдущая страница (←)" aria-label="Предыдущая страница">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+        
+        <div class="reader-page-indicator" id="pageIndicator">
+            <span class="reader-current-page" id="currentPage">1</span>
+            <span class="reader-page-separator">/</span>
+            <span class="reader-total-pages" id="totalPages">1</span>
+        </div>
+        
+        <button class="reader-nav-btn reader-nav-next" id="nextBtn" title="Следующая страница (→)" aria-label="Следующая страница">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6"/>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- Подсказка по горячим клавишам -->
+    <div class="reader-hint" id="readerHint">
+        <kbd>←</kbd> <kbd>→</kbd> для навигации
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+{% if reader_mode == "epub" %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+{% endif %}
+<script src="{% static 'js/read_book.js' %}"></script>
+{% endblock %}

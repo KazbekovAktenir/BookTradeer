@@ -1,0 +1,22 @@
+:root {
+    --primary-color: #1976D2;
+    --primary-dark: #1b2838;
+    --primary-light: #90CAF9;
+    --secondary-color: #0D47A1;
+    
+    --bg-page: #B3E0FF;
+    --bg-card: #213d5b;
+    --bg-white: #FFFFFF;
+    
+    --text-primary: #FFFFFF;
+    --text-dark: #333333;
+    --text-muted: #666666;
+    
+    --navbar-height: 70px;  /* Увеличено */
+    --cards-per-row: 10;     /* По умолчанию 4 */
+    
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 35px;
+}

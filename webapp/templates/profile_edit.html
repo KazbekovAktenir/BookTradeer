@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Редактирование профиля{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile_edit.css' %}">
+{% endblock %}
+{% block content %}
+<div class="profile-edit-container">
+    <div class="profile-edit-card">
+        <!-- Header with gradient -->
+        <div class="profile-edit-header">
+            <h1 class="profile-edit-title">Редактирование профиля</h1>
+            <p class="profile-edit-subtitle">Обновите вашу личную информацию</p>
+        </div>
+
+        <form method="post" class="profile-edit-form">
+            {% csrf_token %}
+
+            <!-- Main Info Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <span class="section-icon">👤</span>
+                    Основная информация
+                </h3>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.fullname.id_for_label }}" class="form-label">
+                            ФИО
+                        </label>
+                        {{ form.fullname }}
+                        {% if form.fullname.errors %}
+                        <span class="form-error">{{ form.fullname.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.age.id_for_label }}" class="form-label">
+                            Возраст
+                        </label>
+                        {{ form.age }}
+                        {% if form.age.errors %}
+                        <span class="form-error">{{ form.age.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <span class="section-icon">📍</span>
+                    Местоположение
+                </h3>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.country.id_for_label }}" class="form-label">
+                            Страна
+                        </label>
+                        {{ form.country }}
+                        {% if form.country.errors %}
+                        <span class="form-error">{{ form.country.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.city.id_for_label }}" class="form-label">
+                            Город
+                        </label>
+                        {{ form.city }}
+                        {% if form.city.errors %}
+                        <span class="form-error">{{ form.city.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <span class="section-icon">📞</span>
+                    Контакты
+                </h3>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                            Номер телефона
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.help_text %}
+                        <span class="form-help">{{ form.phone_number.help_text }}</span>
+                        {% endif %}
+                        {% if form.phone_number.errors %}
+                        <span class="form-error">{{ form.phone_number.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                            Email
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <span class="form-error">{{ form.email.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <span class="section-icon">📝</span>
+                    О себе
+                </h3>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.about_me.id_for_label }}" class="form-label">
+                        Расскажите о себе
+                    </label>
+                    {{ form.about_me }}
+                    {% if form.about_me.help_text %}
+                    <span class="form-help">{{ form.about_me.help_text }}</span>
+                    {% endif %}
+                    {% if form.about_me.errors %}
+                    <span class="form-error">{{ form.about_me.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span class="btn-icon">💾</span>
+                    Сохранить изменения
+                </button>
+                <a href="{% url 'webapp:my_profile' %}" class="btn btn-secondary">
+                    <span class="btn-icon">←</span>
+                    Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,266 @@
+/* ============================================
+   Book Trader — Search Bar Styles
+   ============================================ */
+
+:root {
+    --primary-purple: #9047C7;
+    --gradient-start: #7B3FE4;
+    --gradient-end: #1E91FB;
+    --text-dark: #333333;
+    --text-light: #666666;
+    --bg-light: #F8F9FA;
+    --white: #FFFFFF;
+    --primary-color: #4f46e5;
+    --primary-hover: #4338ca;
+    --secondary-color: #64748b;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --border-color: #e2e8f0;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --transition: all 0.2s ease;
+}
+
+/* ============================================
+   Search Bar
+   ============================================ */
+
+.bt-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.bt-search-input-wrapper {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.bt-search-icon {
+    position: absolute;
+    left: 16px;
+    color: var(--text-secondary);
+    pointer-events: none;
+    transition: var(--transition);
+    z-index: 2;
+}
+
+.bt-search-input {
+    width: 100%;
+    padding: 14px 44px 14px 48px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--card-bg);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+    transition: var(--transition);
+    font-family: inherit;
+    box-shadow: var(--shadow-sm);
+}
+
+.bt-search-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
+.bt-search-input:hover {
+    border-color: #c4b5fd;
+}
+
+.bt-search-input:focus {
+    outline: none;
+    border-color: var(--primary-purple);
+    box-shadow: 0 0 0 4px rgba(144, 71, 199, 0.1), var(--shadow-md);
+}
+
+.bt-search-input:focus + .bt-search-icon,
+.bt-search-input-wrapper:focus-within .bt-search-icon {
+    color: var(--primary-purple);
+}
+
+/* Кнопка очистки поиска */
+.bt-search-clear {
+    position: absolute;
+    right: 14px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--border-color);
+    color: var(--text-secondary);
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1;
+    transition: var(--transition);
+    cursor: pointer;
+    border: none;
+}
+
+.bt-search-clear:hover {
+    background: var(--danger-color);
+    color: var(--white);
+}
+
+/* Кнопка поиска */
+.bt-search-btn {
+    padding: 14px 28px;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 4px 14px rgba(123, 63, 228, 0.25);
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.bt-search-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(123, 63, 228, 0.35);
+}
+
+.bt-search-btn:active {
+    transform: translateY(0);
+}
+
+/* ============================================
+   Search Results Info
+   ============================================ */
+
+.bt-search-results-info {
+    background: linear-gradient(135deg, rgba(123, 63, 228, 0.06), rgba(30, 145, 251, 0.06));
+    border: 1px solid rgba(144, 71, 199, 0.15);
+    border-radius: var(--radius-md);
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.bt-search-results-info strong {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.bt-search-highlight {
+    color: var(--primary-purple);
+    font-weight: 600;
+}
+
+.bt-search-reset-link {
+    margin-left: 12px;
+    color: var(--primary-purple);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--primary-purple);
+    transition: var(--transition);
+}
+
+.bt-search-reset-link:hover {
+    border-bottom-style: solid;
+}
+
+/* ============================================
+   Empty State — Search
+   ============================================ */
+
+.bt-empty-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.bt-empty-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(123, 63, 228, 0.3);
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+
+@media (max-width: 640px) {
+    .bt-search-bar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .bt-search-input {
+        padding: 12px 44px 12px 44px;
+        font-size: 16px; /* Предотвращает зум на iOS */
+    }
+
+    .bt-search-btn {
+        width: 100%;
+        padding: 13px;
+    }
+
+    .bt-search-results-info {
+        padding: 12px 16px;
+        font-size: 13px;
+    }
+
+    .bt-search-reset-link {
+        display: inline-block;
+        margin-left: 0;
+        margin-top: 6px;
+    }
+}
+
+@media (max-width: 400px) {
+    .bt-search-input {
+        padding: 11px 40px 11px 40px;
+        font-size: 15px;
+    }
+
+    .bt-search-icon {
+        left: 12px;
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* ============================================
+   Accessibility
+   ============================================ */
+
+.bt-search-input:focus-visible,
+.bt-search-btn:focus-visible,
+.bt-search-clear:focus-visible {
+    outline: 2px solid var(--primary-purple);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bt-search-bar *,
+    .bt-search-bar *::before,
+    .bt-search-bar *::after {
+        transition: none !important;
+    }
+}
